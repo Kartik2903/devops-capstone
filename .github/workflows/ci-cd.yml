@@ -1,0 +1,64 @@
+name: VaultOps Capstone CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    name: ESLint & Automated Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+
+  docker-build:
+    name: Multi-Stage Docker Build & Smoke Test
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t vaultops-capstone:${{ github.sha }} -t vaultops-capstone:latest .
+      - run: |
+          docker run -d --name vaultops-smoke -p 3090:3000 vaultops-capstone:latest
+          sleep 3
+          curl -f http://localhost:3090/api/health
+          docker stop vaultops-smoke && docker rm vaultops-smoke
+
+  helm-validate:
+    name: Helm Chart Lint
+    needs: lint-and-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint ./helm/vaultops
+
+  deploy-package:
+    name: Release Summary & Artifact
+    needs: [docker-build, helm-validate]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vaultops-capstone-release-${{ github.run_number }}
+          path: |
+            k8s/
+            helm/
+            docker-compose.yml
+            Dockerfile
+            Jenkinsfile
+      - run: |
+          echo "### VaultOps Capstone Build #${{ github.run_number }}" >> $GITHUB_STEP_SUMMARY
+          echo "- ESLint + Unit Tests: Passed" >> $GITHUB_STEP_SUMMARY
+          echo "- Multi-stage Docker Build + Smoke Test: Passed" >> $GITHUB_STEP_SUMMARY
+          echo "- Helm Chart Lint: Passed" >> $GITHUB_STEP_SUMMARY
