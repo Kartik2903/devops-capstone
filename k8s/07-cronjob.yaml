@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vaultops-audit-cron
+spec:
+  schedule: "*/1 * * * *"
+  successfulJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cron-audit
+              image: node:20-alpine
+              imagePullPolicy: IfNotPresent
+              command:
+                - node
+                - -e
+                - |
+                  fetch('http://vaultops-service/api/task-ping', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ source: 'k8s-cronjob', task: 'scheduled-health-audit', status: 'healthy', pod: process.env.HOSTNAME })
+                  }).then(r => r.json()).then(d => console.log('Cron OK:', d));
