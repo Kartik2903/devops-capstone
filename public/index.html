@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VaultOps — Service &amp; Incident Command Platform</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+          <path d="M12 2L20 6.5V17.5L12 22L4 17.5V6.5L12 2Z" />
+          <path d="M12 12L20 6.5M12 12V22M12 12L4 6.5" />
+        </svg>
+        <div>
+          <strong id="brand-title">VaultOps</strong>
+          <span>Labs 1–7 Capstone</span>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button class="nav-btn active" data-view="incidents" type="button">Incident Board</button>
+        <button class="nav-btn" data-view="services" type="button">Service Catalog</button>
+        <button class="nav-btn" data-view="cluster" type="button">K8s &amp; Env Audit</button>
+      </nav>
+
+      <div class="sidebar-status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="storage-pill">Checking storage...</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title">Incident Board</h1>
+          <p class="subtitle" id="pod-meta">Pod: loading...</p>
+        </div>
+        <div class="topbar-controls">
+          <select id="severity-filter" class="input-ctrl" aria-label="Filter by severity">
+            <option value="all">All Severities</option>
+            <option value="critical">Critical</option>
+            <option value="high">High</option>
+            <option value="medium">Medium</option>
+            <option value="low">Low</option>
+          </select>
+          <button class="btn btn-primary" id="new-incident-btn" type="button">Report Incident</button>
+        </div>
+      </header>
+
+      <!-- View 1: Incidents -->
+      <section class="view active" id="view-incidents">
+        <div class="kpis">
+          <div class="kpi"><span>Total Incidents</span><strong id="kpi-total">0</strong></div>
+          <div class="kpi"><span>Open</span><strong id="kpi-open">0</strong></div>
+          <div class="kpi"><span>Investigating</span><strong id="kpi-inv">0</strong></div>
+          <div class="kpi"><span>Resolved</span><strong id="kpi-res">0</strong></div>
+        </div>
+
+        <div class="board">
+          <div class="col">
+            <div class="col-head"><h2>Open</h2><span id="cnt-open">0</span></div>
+            <div class="col-body" id="col-open"></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h2>Investigating</h2><span id="cnt-investigating">0</span></div>
+            <div class="col-body" id="col-investigating"></div>
+          </div>
+          <div class="col">
+            <div class="col-head"><h2>Resolved</h2><span id="cnt-resolved">0</span></div>
+            <div class="col-body" id="col-resolved"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 2: Service Catalog -->
+      <section class="view" id="view-services">
+        <div class="panel">
+          <h2>Multi-Tier Service Catalog</h2>
+          <p class="panel-sub">Containers &amp; Kubernetes services backing VaultOps.</p>
+          <div class="services-grid" id="services-grid"></div>
+        </div>
+      </section>
+
+      <!-- View 3: K8s ConfigMap, Secret & Jobs -->
+      <section class="view" id="view-cluster">
+        <div class="two-col">
+          <div class="panel">
+            <h2>ConfigMap &amp; Environment</h2>
+            <dl class="kv" id="cfg-list"></dl>
+          </div>
+          <div class="panel">
+            <h2>Kubernetes Secret Audit</h2>
+            <dl class="kv" id="sec-list"></dl>
+          </div>
+        </div>
+        <div class="panel" style="margin-top: 18px;">
+          <h2>Automated Job &amp; CronJob Events</h2>
+          <table class="tbl">
+            <thead>
+              <tr><th>ID</th><th>Source</th><th>Task</th><th>Pod</th><th>Status</th><th>Time</th></tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div class="backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-heading">
+      <div class="modal-head">
+        <h2 id="modal-heading">Report New Incident</h2>
+        <button id="close-modal" class="close-btn" type="button">×</button>
+      </div>
+      <form id="incident-form" class="form">
+        <label class="field">
+          <span>Title</span>
+          <input id="inc-title" type="text" required placeholder="e.g., Postgres readiness probe timeout" />
+        </label>
+        <div class="row">
+          <label class="field">
+            <span>Severity</span>
+            <select id="inc-sev">
+              <option value="critical">Critical</option>
+              <option value="high">High</option>
+              <option value="medium" selected>Medium</option>
+              <option value="low">Low</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Assignee</span>
+            <input id="inc-assignee" type="text" required placeholder="e.g., Kartik" />
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-secondary" id="cancel-modal" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Create Incident</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
