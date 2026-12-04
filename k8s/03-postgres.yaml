@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vaultops-postgres
+  labels:
+    app: vaultops-postgres
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vaultops-postgres
+  template:
+    metadata:
+      labels:
+        app: vaultops-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_USER
+              value: vaultops
+            - name: POSTGRES_PASSWORD
+              value: vaultops_secret
+            - name: POSTGRES_DB
+              value: vaultops
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vaultops-postgres
+spec:
+  selector:
+    app: vaultops-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432

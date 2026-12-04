@@ -1,0 +1,21 @@
+replicaCount: 2
+
+image:
+  repository: vaultops-capstone
+  tag: "1.0"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30091
+
+config:
+  appTitle: "VaultOps Helm Release"
+  appEnv: "helm-prod"
+  appVersion: "1.0.0"
+  logLevel: "info"
+
+secret:
+  apiSecret: "vaultops-helm-secret-2026"

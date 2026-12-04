@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vaultops-init-job
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: init-seed
+          image: node:20-alpine
+          imagePullPolicy: IfNotPresent
+          command:
+            - node
+            - -e
+            - |
+              fetch('http://vaultops-service/api/task-ping', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ source: 'k8s-job', task: 'db-schema-verify', status: 'completed', pod: process.env.HOSTNAME })
+              }).then(r => r.json()).then(d => console.log('Job OK:', d));
